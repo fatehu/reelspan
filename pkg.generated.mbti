@@ -7,6 +7,8 @@ import {
 }
 
 // Values
+pub fn audit(Pattern, Span, ArrayView[File], min_bytes~ : Int64) -> Audit raise
+
 pub fn parse_span(StringView) -> Span raise
 
 pub fn pattern(String) -> Pattern raise PatternError
@@ -14,6 +16,12 @@ pub fn pattern(String) -> Pattern raise PatternError
 pub fn span(Int32, Int32, step? : Int32) -> Span raise RangeError
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub suberror AuditError {
+  NegativeMinimum
+  NegativeBytes(Int32)
+}
+
 #derive(Eq, @debug.Debug)
 pub suberror GridError {
   Misaligned(Int32)
@@ -42,11 +50,38 @@ pub suberror SyntaxError {
 
 // Types and methods
 #derive(Eq, @debug.Debug, @json.ToJson)
+pub struct Audit {
+  expected : Span
+  name : Pattern
+  good : Selection
+  missing : Selection
+  small : Selection
+  held : Selection
+  retry : Selection
+  ignored : Int32
+  issues : ReadOnlyArray[Finding]
+}
+pub fn Audit::ready(Self) -> Bool
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct File {
+  path : String
+  bytes : Int64?
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) enum Filename {
   Foreign
   Malformed
   WrongWidth(Int32)
   Canonical(Int32)
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub struct Finding {
+  row : Int32
+  path : String
+  problem : Problem
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)
@@ -57,6 +92,17 @@ pub struct Pattern {
 }
 pub fn Pattern::classify(Self, String) -> Filename
 pub fn Pattern::filename(Self, Int32) -> String
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum Problem {
+  InvalidField
+  Padding(Int32)
+  Outside(Int32)
+  OffStep(Int32)
+  DuplicateOf(Int32)
+  UnknownSize
+  TooSmall
+}
 
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub struct Selection {
