@@ -1,0 +1,33 @@
+// Generated file, DON'T EDIT IT
+package "fatehu/reelspan"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn span(Int32, Int32, step? : Int32) -> Span raise RangeError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub suberror RangeError {
+  Descending(Int32, Int32)
+  BadStep(Int32)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub struct Span {
+  first : Int32
+  last : Int32
+  step : Int32
+}
+pub fn Span::count(Self) -> Int64
+pub fn Span::format(Self) -> String
+pub fn Span::frame_at(Self, Int64) -> Int32?
+pub fn Span::index_of(Self, Int32) -> Int64?
+
+// Type aliases
+
+// Traits
