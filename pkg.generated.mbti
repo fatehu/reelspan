@@ -29,6 +29,11 @@ pub suberror GridError {
 }
 
 #derive(Eq, @debug.Debug)
+pub suberror JobError {
+  InvalidLimit
+}
+
+#derive(Eq, @debug.Debug)
 pub suberror PatternError {
   MissingField
   MultipleFields
@@ -84,6 +89,16 @@ pub struct Finding {
   problem : Problem
 }
 
+#derive(Eq, @debug.Debug)
+pub struct Jobs {
+  selection : Selection
+  limit : Int32
+  count : Int64
+  // private fields
+}
+pub fn Jobs::at(Self, Int64) -> Span?
+pub fn Jobs::owner(Self, Int32) -> Int64?
+
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub struct Pattern {
   prefix : String
@@ -115,6 +130,7 @@ pub fn Selection::contains(Self, Int32) -> Bool
 pub fn Selection::difference(Self, Self) -> Self raise GridError
 pub fn Selection::format(Self) -> String
 pub fn Selection::intersection(Self, Self) -> Self raise GridError
+pub fn Selection::jobs(Self, Int32) -> Jobs raise JobError
 pub fn Selection::union(Self, Self) -> Self raise GridError
 
 #derive(Eq, @debug.Debug, @json.ToJson)
