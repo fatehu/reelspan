@@ -7,6 +7,8 @@ import {
 }
 
 // Values
+pub fn parse_span(StringView) -> Span raise
+
 pub fn span(Int32, Int32, step? : Int32) -> Span raise RangeError
 
 // Errors
@@ -14,6 +16,12 @@ pub fn span(Int32, Int32, step? : Int32) -> Span raise RangeError
 pub suberror RangeError {
   Descending(Int32, Int32)
   BadStep(Int32)
+}
+
+#derive(Eq, @debug.Debug)
+pub suberror SyntaxError {
+  BadNumber(String)
+  BadRange(String)
 }
 
 // Types and methods
