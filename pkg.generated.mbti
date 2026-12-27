@@ -11,6 +11,10 @@ pub fn audit(Pattern, Span, ArrayView[File], min_bytes~ : Int64) -> Audit raise
 
 pub fn combine(ArrayView[Audit]) -> Delivery raise
 
+pub fn example() -> Request
+
+pub fn parse_request(StringView) -> Request raise
+
 pub fn parse_span(StringView) -> Span raise
 
 pub fn pattern(String) -> Pattern raise PatternError
@@ -40,6 +44,12 @@ pub suberror GridError {
 #derive(Eq, @debug.Debug)
 pub suberror JobError {
   InvalidLimit
+}
+
+#derive(Eq, @debug.Debug)
+pub suberror PageError {
+  BadOffset
+  BadPageSize
 }
 
 #derive(Eq, @debug.Debug)
@@ -124,6 +134,15 @@ pub struct Jobs {
 }
 pub fn Jobs::at(Self, Int64) -> Span?
 pub fn Jobs::owner(Self, Int32) -> Int64?
+pub fn Jobs::page(Self, Int64, Int32) -> Page raise PageError
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub struct Page {
+  total : Int64
+  offset : Int64
+  jobs : ReadOnlyArray[Span]
+  next : Int64?
+}
 
 #derive(Eq, Hash, @debug.Debug, @json.ToJson)
 pub struct Pattern {
@@ -144,6 +163,25 @@ pub(all) enum Problem {
   UnknownSize
   TooSmall
 }
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub struct Report {
+  ready : Bool
+  audit : Audit
+  work : Page
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Request {
+  pattern : String
+  frames : String
+  min_bytes : Int64
+  files : Array[File]
+  job_size : Int32
+  offset : Int64
+  limit : Int32
+}
+pub fn Request::run(Self) -> Report raise
 
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub struct Selection {
