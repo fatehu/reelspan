@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reelspan · 序列帧检查</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 40 40" width="37" height="37" aria-hidden="true">
+<rect width="40" height="40" rx="9" fill="#242823"/><g fill="#f4f4ec"><path d="M7 9h6v5H7zm10 0h6v5h-6zm10 0h6v5h-6zM7 26h6v5H7zm10 0h6v5h-6zm10 0h6v5h-6z"/></g><path d="M7 17h26v6H7z" fill="#f58d46"/></svg>Reelspan</div>
+<span class="security"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="8" width="12" height="10" rx="2"/><path d="M6 8V6a4 4 0 0 1 8 0v2M10 11v4"/></svg>只读取名称和大小 · 全程离线</span></header>
+<main>
+  <div class="intro"><div><h1>序列帧检查</h1><p>核对交付清单，找出需要补渲染的帧。</p></div><div class="switch"><button id="example">加载示例</button><button id="large">超长序列</button></div></div>
+  <div class="layout">
+    <form id="input" class="card">
+      <div class="title"><h2>检查设置</h2><span class="code">INPUT</span></div>
+      <label>文件名模板<input id="pattern" required autocomplete="off" spellcheck="false"></label>
+      <label>预期帧范围<input id="frames" required autocomplete="off" spellcheck="false" placeholder="-12..150x2"></label>
+      <div class="two">
+        <label>最小字节数<input id="min" required inputmode="numeric" pattern="0|[1-9][0-9]*"></label>
+        <label>每批最多帧数<input id="size" required type="number" min="1" max="2147483647"></label>
+      </div>
+      <button type="button" id="drop">
+        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M3 8Q3 6 5 6H10L13 9H23Q25 9 25 11V22H3Z"/><path d="M14 20V12M11 15L14 12L17 15"/></svg>
+        <strong>拖入或选择多个文件</strong>
+        <span id="fileCount"></span>
+      </button>
+      <input id="files" type="file" multiple hidden>
+      <details><summary>查看或编辑 JSON 清单</summary>
+        <textarea id="manifest" spellcheck="false" aria-label="文件列表"></textarea>
+        <p>每项包含 path 和可选的 bytes 字符串。大小未知时省略 bytes。</p>
+      </details>
+      <button class="primary">开始检查　→</button>
+      <p role="alert" id="error" hidden></p>
+    </form>
+    <div id="output">
+      <section class="card">
+        <div class="title"><h2>帧分布</h2><span id="state" role="status"></span></div>
+        <div class="stats" id="stats"></div>
+        <div id="track" aria-label="按时间排序的帧状态"></div>
+        <div class="scale"><span id="first"></span><span id="total"></span><span id="last"></span></div>
+        <div id="runs"></div>
+      </section>
+      <section class="card results">
+        <div class="title"><h2 id="jobsTitle">补帧计划</h2><button id="save">导出本页 JSON ↓</button></div>
+        <p id="reason"></p>
+        <div class="table"><table>
+          <thead><tr><th>批次</th><th>帧范围</th><th>步长</th><th>帧数</th></tr></thead>
+          <tbody id="jobs"></tbody>
+        </table></div>
+        <div class="pager"><span id="page"></span><div class="switch"><button id="prev">上一页</button><button id="next">下一页</button></div></div>
+      </section>
+      <details class="card"><summary id="issueTitle">文件诊断</summary><div id="issues"></div></details>
+    </div>
+  </div>
+  <footer>MoonBit 本地计算 · 仅检查文件清单。请在交付前另外确认画面内容和文件完整性。</footer>
+</main>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>

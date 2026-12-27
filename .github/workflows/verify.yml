@@ -40,5 +40,7 @@ jobs:
           moon run cmd/demo
           moon build --target js --release
           node tools/check.mjs
+          node --check demo/app.mjs
+          node tools/build-demo.mjs
       - name: Validate the distribution
         run: moon package --list
