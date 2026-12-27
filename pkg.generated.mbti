@@ -15,6 +15,12 @@ pub fn span(Int32, Int32, step? : Int32) -> Span raise RangeError
 
 // Errors
 #derive(Eq, @debug.Debug)
+pub suberror GridError {
+  Misaligned(Int32)
+  DifferentGrid
+}
+
+#derive(Eq, @debug.Debug)
 pub suberror PatternError {
   MissingField
   MultipleFields
@@ -53,6 +59,19 @@ pub fn Pattern::classify(Self, String) -> Filename
 pub fn Pattern::filename(Self, Int32) -> String
 
 #derive(Eq, @debug.Debug, @json.ToJson)
+pub struct Selection {
+  grid : Span
+  runs : ReadOnlyArray[Span]
+  count : Int64
+}
+pub fn Selection::complement(Self) -> Self
+pub fn Selection::contains(Self, Int32) -> Bool
+pub fn Selection::difference(Self, Self) -> Self raise GridError
+pub fn Selection::format(Self) -> String
+pub fn Selection::intersection(Self, Self) -> Self raise GridError
+pub fn Selection::union(Self, Self) -> Self raise GridError
+
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct Span {
   first : Int32
   last : Int32
@@ -62,6 +81,7 @@ pub fn Span::count(Self) -> Int64
 pub fn Span::format(Self) -> String
 pub fn Span::frame_at(Self, Int64) -> Int32?
 pub fn Span::index_of(Self, Int32) -> Int64?
+pub fn Span::select(Self, ArrayView[Self]) -> Selection raise GridError
 
 // Type aliases
 
