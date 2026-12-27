@@ -9,9 +9,19 @@ import {
 // Values
 pub fn parse_span(StringView) -> Span raise
 
+pub fn pattern(String) -> Pattern raise PatternError
+
 pub fn span(Int32, Int32, step? : Int32) -> Span raise RangeError
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub suberror PatternError {
+  MissingField
+  MultipleFields
+  InvalidWidth
+  BadPercent
+}
+
 #derive(Eq, @debug.Debug)
 pub suberror RangeError {
   Descending(Int32, Int32)
@@ -25,6 +35,23 @@ pub suberror SyntaxError {
 }
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum Filename {
+  Foreign
+  Malformed
+  WrongWidth(Int32)
+  Canonical(Int32)
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub struct Pattern {
+  prefix : String
+  suffix : String
+  width : Int32
+}
+pub fn Pattern::classify(Self, String) -> Filename
+pub fn Pattern::filename(Self, Int32) -> String
+
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub struct Span {
   first : Int32
