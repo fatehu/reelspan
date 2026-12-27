@@ -42,5 +42,6 @@ jobs:
           node tools/check.mjs
           node --check demo/app.mjs
           node tools/build-demo.mjs
+          node tools/check-docs.mjs
       - name: Validate the distribution
         run: moon package --list
