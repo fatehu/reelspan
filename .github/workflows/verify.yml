@@ -1,0 +1,44 @@
+name: Verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+        with:
+          version: latest
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Compiler and generated API
+        run: |
+          moon version --all
+          moon fmt --check
+          moon info
+          git diff --exit-code
+      - name: Check, build and test all supported backends
+        run: |
+          for backend in wasm-gc wasm js native; do
+            moon check --target "$backend" --deny-warn
+            moon build --target "$backend" --deny-warn
+            moon test --target "$backend" --release
+          done
+      - name: Run the example and independent verification
+        run: |
+          moon run cmd/demo
+          moon build --target js --release
+          node tools/check.mjs
+      - name: Validate the distribution
+        run: moon package --list
