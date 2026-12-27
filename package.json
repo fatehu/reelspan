@@ -1,0 +1,1 @@
+{"private":true,"type":"module","scripts":{"test":"moon build --target js --release && node tools/check.mjs"}}

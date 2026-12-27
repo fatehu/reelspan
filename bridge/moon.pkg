@@ -1,0 +1,5 @@
+import {
+  "fatehu/reelspan" @seq,
+}
+
+pkgtype(kind: "foreign_library")

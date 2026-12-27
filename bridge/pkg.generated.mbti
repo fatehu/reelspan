@@ -1,0 +1,15 @@
+// Generated file, DON'T EDIT IT
+package "fatehu/reelspan/bridge"
+
+// Values
+pub fn example() -> String
+
+pub fn scan(String) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
