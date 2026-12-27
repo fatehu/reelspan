@@ -83,7 +83,12 @@ pub fn Request::run(self : Request) -> Report raise {
 ///|
 /// Decode a strict JSON request. Duplicate keys are errors.
 pub fn parse_request(text : StringView) -> Request raise {
-  @json.from_json(@json.parse(text, reject_duplicate_keys=true))
+  let raw = @json.parse(text, reject_duplicate_keys=true)
+  let parsed : Request = @json.from_json(raw)
+  guard ToJson::to_json(parsed) == raw else {
+    fail("unexpected Request field or encoding")
+  }
+  parsed
 }
 
 ///|
