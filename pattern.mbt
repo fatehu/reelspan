@@ -1,6 +1,6 @@
 ///|
 /// One numeric field. Prefix and suffix are literal Unicode strings.
-#derive(Debug, Eq, ToJson)
+#derive(Debug, Eq, Hash, ToJson)
 pub struct Pattern {
   prefix : String
   suffix : String

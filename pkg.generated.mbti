@@ -9,6 +9,8 @@ import {
 // Values
 pub fn audit(Pattern, Span, ArrayView[File], min_bytes~ : Int64) -> Audit raise
 
+pub fn combine(ArrayView[Audit]) -> Delivery raise
+
 pub fn parse_span(StringView) -> Span raise
 
 pub fn pattern(String) -> Pattern raise PatternError
@@ -20,6 +22,13 @@ pub fn span(Int32, Int32, step? : Int32) -> Span raise RangeError
 pub suberror AuditError {
   NegativeMinimum
   NegativeBytes(Int32)
+}
+
+#derive(Eq, @debug.Debug)
+pub suberror DeliveryError {
+  NoPasses
+  RepeatedPass(Int32)
+  DifferentPattern
 }
 
 #derive(Eq, @debug.Debug)
@@ -67,6 +76,23 @@ pub struct Audit {
   issues : ReadOnlyArray[Finding]
 }
 pub fn Audit::ready(Self) -> Bool
+pub fn Audit::since(Self, Self) -> Changes raise
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub struct Changes {
+  recovered : Selection
+  regressed : Selection
+  still_blocked : Selection
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub struct Delivery {
+  ready : Selection
+  retry : Selection
+  held : Selection
+  absent_everywhere : Selection
+  partial : Selection
+}
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct File {
@@ -99,7 +125,7 @@ pub struct Jobs {
 pub fn Jobs::at(Self, Int64) -> Span?
 pub fn Jobs::owner(Self, Int32) -> Int64?
 
-#derive(Eq, @debug.Debug, @json.ToJson)
+#derive(Eq, Hash, @debug.Debug, @json.ToJson)
 pub struct Pattern {
   prefix : String
   suffix : String
